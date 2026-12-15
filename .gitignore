@@ -1,0 +1,24 @@
+# Dataset mentah dan event historis
+/data/*
+!/data/.gitkeep
+
+# Hasil analisis yang diperlukan
+/output/*
+!/output/.gitkeep
+!/output/figures/
+!/output/flight-export/
+!/output/dataset_profile.json
+
+# Lingkungan Python dan cache
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# File lokal dan sementara
+.env
+.env.*
+*.zip
+*.log
+.DS_Store
+Thumbs.db
