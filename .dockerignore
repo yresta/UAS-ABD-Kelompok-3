@@ -1,0 +1,3 @@
+# Dataset dan hasil tidak diperlukan untuk membangun image Hadoop.
+*
+!Dockerfile.hadoop
