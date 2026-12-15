@@ -1,0 +1,66 @@
+{
+  "flights.csv": {
+    "rows": 5819079,
+    "columns": 31,
+    "bytes": 592406591,
+    "sha256": "afa4e42188b113dd69427a3fbd00a4b6979c6235c866f963c2899d18a3403a83",
+    "header": [
+      "YEAR",
+      "MONTH",
+      "DAY",
+      "DAY_OF_WEEK",
+      "AIRLINE",
+      "FLIGHT_NUMBER",
+      "TAIL_NUMBER",
+      "ORIGIN_AIRPORT",
+      "DESTINATION_AIRPORT",
+      "SCHEDULED_DEPARTURE",
+      "DEPARTURE_TIME",
+      "DEPARTURE_DELAY",
+      "TAXI_OUT",
+      "WHEELS_OFF",
+      "SCHEDULED_TIME",
+      "ELAPSED_TIME",
+      "AIR_TIME",
+      "DISTANCE",
+      "WHEELS_ON",
+      "TAXI_IN",
+      "SCHEDULED_ARRIVAL",
+      "ARRIVAL_TIME",
+      "ARRIVAL_DELAY",
+      "DIVERTED",
+      "CANCELLED",
+      "CANCELLATION_REASON",
+      "AIR_SYSTEM_DELAY",
+      "SECURITY_DELAY",
+      "AIRLINE_DELAY",
+      "LATE_AIRCRAFT_DELAY",
+      "WEATHER_DELAY"
+    ]
+  },
+  "airlines.csv": {
+    "rows": 14,
+    "columns": 2,
+    "bytes": 359,
+    "sha256": "ec54f453260c2a46fc76d497ab0eb0a4c13724b566fba8a7ce3bb8ad712acca3",
+    "header": [
+      "IATA_CODE",
+      "AIRLINE"
+    ]
+  },
+  "airports.csv": {
+    "rows": 322,
+    "columns": 7,
+    "bytes": 23867,
+    "sha256": "23c4cea98c318225bd923b2068ead8af089845071f79fd9ea0037ba6a61cd4e2",
+    "header": [
+      "IATA_CODE",
+      "AIRPORT",
+      "CITY",
+      "STATE",
+      "COUNTRY",
+      "LATITUDE",
+      "LONGITUDE"
+    ]
+  }
+}

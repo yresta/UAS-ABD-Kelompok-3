@@ -1,0 +1,148 @@
+name: UAS-ABD_Kelompok-3
+
+services:
+  # 1. Hadoop HDFS: penyimpanan data
+  namenode:
+    build:
+      context: .
+      dockerfile: Dockerfile.hadoop
+    image: uas-flight-hadoop:3.4.2
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    ports:
+      - "127.0.0.1:9870:9870"
+    env_file:
+      - ./config
+    environment:
+      ENSURE_NAMENODE_DIR: /var/lib/hadoop/dfs/name/nn
+    volumes:
+      - namenode_data:/var/lib/hadoop/dfs/name
+      - ./data:/data
+      - ./scripts:/opt/scripts:ro
+
+  datanode:
+    image: uas-flight-hadoop:3.4.2
+    build:
+      context: .
+      dockerfile: Dockerfile.hadoop
+    hostname: datanode
+    command: ["hdfs", "datanode"]
+    env_file:
+      - ./config
+    depends_on:
+      - namenode
+    volumes:
+      - datanode_data:/var/lib/hadoop/dfs/data
+
+  # 2. Hadoop YARN: menjalankan job MapReduce
+  resourcemanager:
+    image: uas-flight-hadoop:3.4.2
+    build:
+      context: .
+      dockerfile: Dockerfile.hadoop
+    hostname: resourcemanager
+    command: ["yarn", "resourcemanager"]
+    ports:
+      - "127.0.0.1:8088:8088"
+    env_file:
+      - ./config
+    depends_on:
+      - namenode
+    volumes:
+      - ./mapreduce:/opt/flight-mr:ro
+      - ./scripts:/opt/scripts:ro
+
+  nodemanager:
+    image: uas-flight-hadoop:3.4.2
+    build:
+      context: .
+      dockerfile: Dockerfile.hadoop
+    hostname: nodemanager
+    command: ["yarn", "nodemanager"]
+    env_file:
+      - ./config
+    depends_on:
+      - resourcemanager
+      - datanode
+
+  # 3. Spark standalone: pembersihan dan analisis data di HDFS
+  spark-master:
+    image: spark:3.5.9-python3
+    hostname: spark-master
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:7077:7077"
+      - "127.0.0.1:4040:4040"
+    environment:
+      HADOOP_USER_NAME: hadoop
+    volumes:
+      - ./jobs:/opt/jobs:ro
+      - ./scripts:/opt/scripts:ro
+    depends_on:
+      - namenode
+      - datanode
+
+  spark-worker:
+    image: spark:3.5.9-python3
+    hostname: spark-worker
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077", "--host", "spark-worker"]
+    depends_on:
+      - spark-master
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      SPARK_WORKER_CORES: "2"
+      SPARK_WORKER_MEMORY: "2g"
+      HADOOP_USER_NAME: hadoop
+    volumes:
+      - ./jobs:/opt/jobs:ro
+
+  # 4. Kafka: mode KRaft tanpa ZooKeeper
+  kafka:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    profiles: [bonus]
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_NUM_PARTITIONS: "3"
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+      - ./data:/data:ro
+      - ./scripts:/opt/scripts:ro
+
+  # 5. Cassandra: penyimpanan hasil batch dan streaming
+  cassandra:
+    image: cassandra:5.0
+    hostname: cassandra
+    profiles: [bonus]
+    ports:
+      - "127.0.0.1:9042:9042"
+    environment:
+      MAX_HEAP_SIZE: 1G
+      HEAP_NEWSIZE: 200M
+      CASSANDRA_CLUSTER_NAME: uas-flight
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+      - ./cassandra:/schema:ro
+
+# Volume mempertahankan data saat container dihentikan atau dibuat ulang.
+volumes:
+  namenode_data:
+  datanode_data:
+  kafka_data:
+  cassandra_data:

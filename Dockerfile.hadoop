@@ -1,0 +1,36 @@
+# Menggunakan image Hadoop sesuai panduan dosen
+FROM apache/hadoop:3.4.2
+
+USER root
+
+# Menggunakan repositori arsip karena CentOS 7
+# sudah tidak mendapatkan dukungan resmi
+RUN printf '%s\n' \
+    '[vault-base]' \
+    'name=CentOS 7 Vault Base' \
+    'baseurl=https://vault.centos.org/7.9.2009/os/$basearch/' \
+    'enabled=1' \
+    'gpgcheck=1' \
+    'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7' \
+    '[vault-updates]' \
+    'name=CentOS 7 Vault Updates' \
+    'baseurl=https://vault.centos.org/7.9.2009/updates/$basearch/' \
+    'enabled=1' \
+    'gpgcheck=1' \
+    'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7' \
+    > /etc/yum.repos.d/CentOS-Vault-UAS.repo
+
+# Menginstal Python 3 untuk Hadoop Streaming
+RUN yum --disablerepo='*' \
+        --enablerepo=vault-base,vault-updates \
+        install -y python3 \
+    && yum clean all \
+    && python3 --version
+
+# Menyiapkan direktori penyimpanan HDFS
+RUN mkdir -p /var/lib/hadoop/dfs/name \
+             /var/lib/hadoop/dfs/data \
+    && chown -R hadoop:users /var/lib/hadoop
+
+# Mengembalikan pengguna bawaan Hadoop
+USER hadoop

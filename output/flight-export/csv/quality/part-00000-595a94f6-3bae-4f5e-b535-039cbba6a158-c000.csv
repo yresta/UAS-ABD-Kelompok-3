@@ -1,0 +1,11 @@
+metric,value
+raw_rows,5819079
+after_exact_dedup,5819079
+duplicate_rows_removed,0
+invalid_key_rows_removed,0
+clean_rows,5819079
+cancelled,89884
+eligible,5729195
+non_iata,486165
+missing_dep_delay,86153
+early_departure,3277948
